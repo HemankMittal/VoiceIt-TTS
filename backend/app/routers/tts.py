@@ -1,4 +1,5 @@
 import io
+import logging
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
@@ -11,6 +12,7 @@ from app.services import tts_service, ocr_service
 
 router = APIRouter()
 limiter = Limiter(key_func=get_remote_address)
+logger = logging.getLogger(__name__)
 
 
 class SynthesizeRequest(BaseModel):
@@ -33,6 +35,7 @@ async def synthesize(request: Request, body: SynthesizeRequest):
     try:
         audio_bytes = await tts_service.synthesize(body.text, body.lang)
     except Exception:
+        logger.exception("Audio synthesis failed for /synthesize")
         raise HTTPException(
             status_code=500, detail="Audio synthesis failed. Please try again."
         )
@@ -97,6 +100,7 @@ async def ocr_and_synthesize(
     try:
         audio_bytes = await tts_service.synthesize(text, lang)
     except Exception:
+        logger.exception("Audio synthesis failed for /ocr-and-synthesize")
         raise HTTPException(
             status_code=500, detail="Audio synthesis failed. Please try again."
         )
