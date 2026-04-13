@@ -31,7 +31,7 @@ async def synthesize(request: Request, body: SynthesizeRequest):
         )
 
     try:
-        audio_bytes = tts_service.synthesize(body.text, body.lang)
+        audio_bytes = await tts_service.synthesize(body.text, body.lang)
     except Exception:
         raise HTTPException(
             status_code=500, detail="Audio synthesis failed. Please try again."
@@ -95,7 +95,7 @@ async def ocr_and_synthesize(
 
     # Synthesize speech
     try:
-        audio_bytes = tts_service.synthesize(text, lang)
+        audio_bytes = await tts_service.synthesize(text, lang)
     except Exception:
         raise HTTPException(
             status_code=500, detail="Audio synthesis failed. Please try again."
