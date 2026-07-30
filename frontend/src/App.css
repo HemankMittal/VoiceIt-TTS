@@ -42,11 +42,38 @@ body {
 }
 
 /* Text Input */
-.text-input-panel label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
+.text-input-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
+
+.text-input-panel label {
+  font-weight: 600;
+}
+
+.import-btn {
+  background: #4b5563;
+  color: #fff;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.import-btn:hover:not(:disabled) {
+  background: #374151;
+}
+
+.import-btn:disabled {
+  background: #d1d5db;
+  cursor: not-allowed;
+}
+
 
 .text-input-panel textarea {
   width: 100%;

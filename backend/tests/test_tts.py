@@ -49,3 +49,14 @@ def test_synthesize_missing_text():
         json={},
     )
     assert response.status_code == 422
+
+
+def test_synthesize_markdown_text():
+    response = client.post(
+        "/api/synthesize",
+        json={"text": "# Hello World\nThis is **bold** text.", "lang": "en"},
+    )
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "audio/mpeg"
+    assert len(response.content) > 0
+
