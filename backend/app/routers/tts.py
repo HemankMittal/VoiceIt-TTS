@@ -9,6 +9,7 @@ from slowapi.util import get_remote_address
 
 from app.config import settings
 from app.services import tts_service, ocr_service
+from app.services.markdown_cleaner import clean_markdown
 
 router = APIRouter()
 limiter = Limiter(key_func=get_remote_address)
@@ -23,17 +24,18 @@ class SynthesizeRequest(BaseModel):
 @router.post("/synthesize")
 @limiter.limit("10/minute")
 async def synthesize(request: Request, body: SynthesizeRequest):
-    if not body.text.strip():
+    cleaned_text = clean_markdown(body.text)
+    if not cleaned_text.strip():
         raise HTTPException(status_code=422, detail="Text must not be empty.")
 
-    if len(body.text) > settings.max_text_length:
+    if len(cleaned_text) > settings.max_text_length:
         raise HTTPException(
             status_code=422,
             detail=f"Text exceeds maximum length of {settings.max_text_length} characters.",
         )
 
     try:
-        audio_bytes = await tts_service.synthesize(body.text, body.lang)
+        audio_bytes = await tts_service.synthesize(cleaned_text, body.lang)
     except Exception:
         logger.exception("Audio synthesis failed for /synthesize")
         raise HTTPException(
@@ -90,15 +92,22 @@ async def ocr_and_synthesize(
             detail="No text could be extracted from the provided image.",
         )
 
-    if len(text) > settings.max_text_length:
+    cleaned_text = clean_markdown(text)
+    if not cleaned_text.strip():
         raise HTTPException(
             status_code=422,
-            detail=f"Extracted text is too long ({len(text)} chars). Maximum is {settings.max_text_length}.",
+            detail="No readable text remaining after processing.",
+        )
+
+    if len(cleaned_text) > settings.max_text_length:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Extracted text is too long ({len(cleaned_text)} chars). Maximum is {settings.max_text_length}.",
         )
 
     # Synthesize speech
     try:
-        audio_bytes = await tts_service.synthesize(text, lang)
+        audio_bytes = await tts_service.synthesize(cleaned_text, lang)
     except Exception:
         logger.exception("Audio synthesis failed for /ocr-and-synthesize")
         raise HTTPException(
